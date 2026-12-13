@@ -192,12 +192,26 @@ crontab -e            # current user;  sudo crontab -e -u alice   ;  crontab -l
 System-wide (`/etc/crontab`, `/etc/cron.d/x`) has a user field: `0 2 * * * root /usr/bin/cmd`.
 anacrontab: `period(days) delay(min) job-id command` -> `7 10 weekly.backup /usr/local/bin/backup.sh`
 
-Timer (`/etc/systemd/system/report.timer` + matching `report.service`):
+Timer = two files with the same name in `/etc/systemd/system/`. The service says WHAT runs, the timer says WHEN.
+
+`report.service`:
+```ini
+[Unit]
+Description=Generate report
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/report.sh
+# optional: User=student
+```
+(No `[Install]` section: the timer starts it, you enable only the timer.)
+
+`report.timer`:
 ```ini
 [Unit]
 Description=Run report
 [Timer]
-OnCalendar=*-*-* 02:00:00        # or OnBootSec=5min / OnUnitActiveSec=1min
+# alternatives: OnBootSec=5min / OnUnitActiveSec=1min  (comments only at line start!)
+OnCalendar=*-*-* 02:00:00
 Persistent=true
 AccuracySec=1s
 [Install]
@@ -248,7 +262,8 @@ Minimal service `/etc/systemd/system/myapp.service`:
 Description=My app
 After=network.target
 [Service]
-Type=simple          # oneshot for run-once scripts
+# Type=oneshot for run-once scripts (no end-of-line comments in unit files)
+Type=simple
 ExecStart=/usr/local/bin/myapp.sh
 Restart=on-failure
 User=appuser

@@ -549,3 +549,30 @@ done < <(grep "Failed password" "$log" | grep -oP 'from \K[0-9.]+' | sort | uniq
 | `< file` | a file |
 | `<<< "$var"` | a variable |
 | `< <(cmd)` | a command's output (loop runs in the current shell, so variables survive) |
+
+---
+
+## 19. Parameter expansion: quick summary
+
+Edits a variable's value without running any command. More examples: [section 4](#4-parameter-expansion-string-tricks).
+
+**Memory aid:** `#` is left of `$` on the keyboard → removes from the **start**; `%` is right of `$` → removes from the **end**. Single (`#`, `%`) = shortest match, double (`##`, `%%`) = longest match.
+
+| Syntax | Example (`s="report.tar.gz,"`, `p="/home/rocky/"`) | Result |
+| --- | --- | --- |
+| `${#s}` | length | `14` |
+| `${s%?}` | remove last character | `report.tar.gz` |
+| `${s::-1}` | same (bash 4.2+, errors on an empty variable) | `report.tar.gz` |
+| `${s#?}` | remove first character | `eport.tar.gz,` |
+| `${p%/}` | remove a trailing `/` if there is one | `/home/rocky` |
+| `${s%,}` | remove a trailing `,` (after building a list with `+=`) | `report.tar.gz` |
+| `${s:0:6}` | substring: from index 0, length 6 | `report` |
+| `${s: -4}` | last 4 characters (space before `-`!) | `.gz,` |
+| `${s%%.*}` / `${s#*.}` | before the first dot / after the first dot | `report` / `tar.gz,` |
+| `${s/,/;}` / `${s//./_}` | replace first / all | `report.tar.gz;` / `report_tar_gz,` |
+| `${s^^}` / `${s,,}` | UPPER / lower case | `REPORT.TAR.GZ,` |
+| `${2:-/tmp/backups}` | value of `$2`, or the default if unset/empty | `/tmp/backups` |
+| `${var:+text}` | `text` only if var is set and not empty | |
+| `${#arr[@]}` | number of array elements | |
+
+Assign the result to keep it: `s=${s%?}`. Always quote when using it: `"${p%/}"`.

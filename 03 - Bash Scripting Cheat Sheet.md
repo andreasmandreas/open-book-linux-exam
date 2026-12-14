@@ -512,3 +512,40 @@ fi
 ```
 
 Reference: `help test`, `help [[`, `man bash` → `/CONDITIONAL EXPRESSIONS`.
+
+---
+
+## 18. IFS (Internal Field Separator)
+
+IFS lists the characters bash splits text at. Default: **space, tab, newline**.
+
+Used by:
+- `read`, to split a line into variables: `IFS=: read -r name _ uid _ _ home shell <<< "$(getent passwd rocky)"` (the last variable gets the rest of the line)
+- word splitting of unquoted `$var` / `$(cmd)`: why `for ip in $ips` splits at newlines, and why unquoted `$path` breaks `my file`
+
+| Rule | Example |
+| --- | --- |
+| whitespace in IFS: a run counts as one separator; leading/trailing is dropped | `read -r count ip <<< "      2 10.0.0.5"` → `count=2`, `ip=10.0.0.5` |
+| other characters: each one separates | `IFS=: read -r a b c <<< "x::z"` → `b` is empty |
+| `IFS=` (empty): no splitting at all | `while IFS= read -r line` keeps the line as it is |
+| first IFS character joins `"$*"` | `(IFS=,; echo "$*")` → `a,b,c` |
+
+Set it **only for one command** (`IFS=, read …`). `IFS=,` on its own line stays changed for the rest of the script.
+
+```bash
+# loop over lines of a variable (not "< $var": that's a file name)
+while IFS= read -r line; do
+    echo "$line"
+done <<< "$ips"
+
+# split uniq -c output (leading spaces are ignored)
+while read -r count ip; do
+    echo "$ip: $count"
+done < <(grep "Failed password" "$log" | grep -oP 'from \K[0-9.]+' | sort | uniq -c | sort -rn)
+```
+
+| Redirect | Feeds in |
+| --- | --- |
+| `< file` | a file |
+| `<<< "$var"` | a variable |
+| `< <(cmd)` | a command's output (loop runs in the current shell, so variables survive) |

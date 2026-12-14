@@ -210,6 +210,49 @@ done
 Empty glob: if no `*.log` exists the loop runs once with the literal `*.log`. Guard with `[ -e "$f" ] || continue` or `shopt -s nullglob`.
 Pipe into `while` runs in a subshell: variables changed inside are lost afterwards. Use `done < <(command)` to keep them.
 
+### for loops: forms, `break` and `continue`
+
+| Form | Loops over |
+| --- | --- |
+| `for x in a b c` | a fixed list of words |
+| `for x in "$@"` / `for x` | all script/function arguments (each kept whole, even with spaces) |
+| `for f in *.txt` | files matching a glob |
+| `for i in {1..10}` / `{1..10..2}` | a range (literal numbers only: `{1..$n}` does NOT work) |
+| `for i in $(seq 1 "$n")` | a range with a variable end |
+| `for (( i=0; i<n; i++ ))` | C-style counter (variables work) |
+
+```bash
+for f in /etc/*.conf; do
+    # skip this item, go to the next one
+    [[ -r "$f" ]] || continue
+    if grep -q "secret" "$f"; then
+        echo "found in $f"
+        # leave the loop completely
+        break
+    fi
+done
+echo "after the loop"
+```
+
+| Command | Effect |
+| --- | --- |
+| `continue` | skip the rest of this iteration, start the next one |
+| `break` | leave the loop; continue after `done` |
+| `break 2` / `continue 2` | the same, for the 2nd enclosing loop (nested loops) |
+| `return` / `exit` | leave the whole function / script, not just the loop |
+
+```bash
+for d in /home/*; do
+    for f in "$d"/*; do
+        # stop searching this user's files, move on to the next user
+        [[ -f "$f" ]] || continue 2
+        echo "$f"
+    done
+done
+```
+
+`break` and `continue` work the same in `while` and `until` loops. Remember the `;` or newline before `do` and `done`: `for i in 1 2 3; do echo "$i"; done`.
+
 ---
 
 ## 9. Reading input

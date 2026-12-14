@@ -144,6 +144,8 @@ Spaces inside `[ ]` are mandatory: `[ "$x" = y ]`, not `["$x"=y]`.
 | `-gt` greater | `<` `>` sort order (in `[[ ]]`) | `-s` non-empty file |
 | `-ge` greater/equal | | `-L` symlink, `f1 -nt f2` newer than |
 
+Full operator tables: [section 17](#17-test-operators-full-summary).
+
 Combine: `[ -f "$f" ] && [ -r "$f" ]`, `[ ! -d "$d" ]`, or inside `[[ ]]`: `[[ -f $f && -r $f ]]`, `||`.
 
 `[[ ]]` extras (bash only): pattern `[[ $f == *.log ]]`, regex `[[ $s =~ ^[0-9]+$ ]]` (match in `${BASH_REMATCH[0]}`), no word splitting so quotes are optional on the left.
@@ -386,3 +388,84 @@ log() { echo "$(date '+%F %T') $*" >> /var/log/myscript.log; }
 read -rp "Continue? [y/N] " ans
 [[ $ans =~ ^[Yy]$ ]] || exit 0
 ```
+
+---
+
+## 17. Test operators: full summary
+
+### File tests
+
+| Test | True if the path… |
+| --- | --- |
+| `-e f` | exists (any type) |
+| `-f f` | is a regular file |
+| `-d f` | is a directory |
+| `-L f` / `-h f` | is a symlink (even if broken) |
+| `-b f` / `-c f` | is a block / character device |
+| `-p f` / `-S f` | is a named pipe / socket |
+| `-s f` | exists and is not empty |
+| `-r f` / `-w f` / `-x f` | is readable / writable / executable by you |
+| `-u f` / `-g f` / `-k f` | has setuid / setgid / sticky bit |
+| `-O f` / `-G f` | is owned by your user / your group |
+| `f1 -nt f2` / `f1 -ot f2` | f1 is newer / older than f2 |
+
+`-f`, `-d` and the other type tests **follow symlinks**, so check `-L` first if links matter.
+
+### String tests
+
+| Test | True if |
+| --- | --- |
+| `-z "$s"` | string is empty |
+| `-n "$s"` | string is not empty |
+| `"$a" == "$b"` / `"$a" != "$b"` | equal / not equal |
+| `"$s" == *.txt` | matches a glob (`[[ ]]` only, pattern unquoted) |
+| `"$s" =~ ^[0-9]+$` | matches a regex (`[[ ]]` only, regex unquoted) |
+| `"$a" < "$b"` | sorts before, alphabetically (`[[ ]]` only) |
+
+### Number comparisons
+
+| `[[ ]]` / `[ ]` | `(( ))` | Meaning |
+| --- | --- | --- |
+| `-eq` | `==` | equal |
+| `-ne` | `!=` | not equal |
+| `-lt` / `-le` | `<` / `<=` | less / less or equal |
+| `-gt` / `-ge` | `>` / `>=` | greater / greater or equal |
+
+```bash
+[[ $n -gt 5 ]]
+(( n > 5 ))
+```
+
+Both lines above test the same thing. Inside `[[ ]]`, `<` and `>` compare **text**, not numbers (`[[ 10 < 9 ]]` is true); use `-lt`/`-gt` or `(( ))` for numbers.
+
+### Combining
+
+| | `[[ ]]` | `[ ]` |
+| --- | --- | --- |
+| and | `[[ a && b ]]` | `[ a ] && [ b ]` |
+| or | `[[ a \|\| b ]]` | `[ a ] \|\| [ b ]` |
+| not | `[[ ! a ]]` | `[ ! a ]` |
+
+### `[[ ]]` vs `[ ]` vs `(( ))`
+
+- `[[ ]]`: bash keyword. Prefer it in scripts: no word splitting, supports `&&`, `||`, globs, `=~`.
+- `[ ]` (= `test`): POSIX command. Always quote variables: `[ -f "$f" ]`.
+- `(( ))`: arithmetic only. No `$` needed inside; true when the result isn't 0.
+- Spaces are required inside the brackets and around operators: `[[ -f "$f" ]]`, never `[[-f "$f"]]`.
+
+### Example: classify a path
+
+```bash
+if [[ ! -e "$p" && ! -L "$p" ]]; then echo "missing"
+elif [[ -L "$p" ]]; then echo "symlink -> $(readlink "$p")"
+elif [[ -d "$p" ]]; then echo "directory"
+elif [[ -f "$p" && -x "$p" ]]; then echo "executable file"
+elif [[ -f "$p" ]]; then echo "regular file ($(stat -c %s "$p") bytes)"
+else echo "other type"
+fi
+
+[[ $# -eq 0 ]] && { echo "usage: $0 file..." >&2; exit 1; }
+[[ $input =~ ^[0-9]+$ ]] || echo "not a number"
+```
+
+Reference: `help test`, `help [[`, `man bash` → `/CONDITIONAL EXPRESSIONS`.

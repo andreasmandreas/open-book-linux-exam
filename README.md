@@ -8,6 +8,7 @@ Study and reference notes for the ICS0021 Linux Administration exam (RHEL / Rock
 | --- | --- |
 | [00 - Practical Exam Quick Reference](00%20-%20Practical%20Exam%20Quick%20Reference.md) | **Start here during the exam.** Command templates and man page names by task: users, permissions, systemd, logging, networking, SSH, firewall, packages, SELinux, storage, boot recovery, containers |
 | [03 - Bash Scripting Cheat Sheet](03%20-%20Bash%20Scripting%20Cheat%20Sheet.md) | Script skeleton, arguments, tests, loops, arrays, `getopts`, `trap`, text-processing tools |
+| [08 - systemd Service and Timer Guide](08%20-%20systemd%20Service%20and%20Timer%20Guide.md) | Step-by-step `.service` + `.timer`, which fields are needed or not, `OnCalendar` syntax, man pages, troubleshooting |
 | [Full study guide](Linux%20Administration%20Exam%20Study%20Guide%20-%20Full.md) | All weeks in one file: best for **Ctrl+F** searches |
 | [week-by-week/](week-by-week/) | The same guide split into one file per lecture week |
 | [extended/](extended/) | Longer version of every week: concepts explained, step-by-step walkthroughs, worked exam scenarios and common mistakes |

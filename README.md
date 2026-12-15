@@ -10,6 +10,7 @@ Study and reference notes for the ICS0021 Linux Administration exam (RHEL / Rock
 | [03 - Bash Scripting Cheat Sheet](03%20-%20Bash%20Scripting%20Cheat%20Sheet.md) | Script skeleton, arguments, tests, loops, arrays, `getopts`, `trap`, text-processing tools |
 | [08 - systemd Service and Timer Guide](08%20-%20systemd%20Service%20and%20Timer%20Guide.md) | Step-by-step `.service` + `.timer`, which fields are needed or not, `OnCalendar` syntax, man pages, troubleshooting |
 | [09 - Config File Paths Reference](09%20-%20Config%20File%20Paths%20Reference.md) | Default config, data and log paths for every topic (weeks 2–15), plus how to find config files with `rpm -qc` |
+| [bash_practice/](bash_practice/) | My own practice scripts (greet, sum, whatis, backup, diskcheck, failedlogins), as written while practising |
 | [Full study guide](Linux%20Administration%20Exam%20Study%20Guide%20-%20Full.md) | All weeks in one file: best for **Ctrl+F** searches |
 | [week-by-week/](week-by-week/) | The same guide split into one file per lecture week |
 | [extended/](extended/) | Longer version of every week: concepts explained, step-by-step walkthroughs, worked exam scenarios and common mistakes |
